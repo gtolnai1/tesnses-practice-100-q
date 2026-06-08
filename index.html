@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering English Tenses</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .input-inline {
+            border-bottom: 2px solid #cbd5e1;
+            transition: all 0.3s ease;
+            width: auto;
+            min-width: 120px;
+        }
+        .input-inline:focus {
+            border-bottom-color: #3b82f6;
+            outline: none;
+        }
+        .correct-input {
+            color: #166534;
+            border-bottom-color: #22c55e !important;
+            background-color: #dcfce7;
+        }
+        .incorrect-input {
+            color: #991b1b;
+            border-bottom-color: #ef4444 !important;
+            background-color: #fee2e2;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-blue-200">
+
+    <!-- Top Navigation / Progress -->
+    <header class="bg-white shadow-sm sticky top-0 z-10 hidden" id="headerNav">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <h1 class="text-lg font-bold text-blue-600"><i class="fas fa-graduation-cap mr-2"></i>Tense Master</h1>
+            <div class="flex items-center gap-4 text-sm font-medium">
+                <span id="scoreDisplay" class="text-emerald-600">Score: 0</span>
+                <div class="w-32 sm:w-48 bg-slate-200 rounded-full h-2.5">
+                    <div id="globalProgressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <span id="progressText" class="text-slate-500">0/100</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6" id="mainContainer">
+        <!-- Screens will be injected via JS -->
+    </main>
+
+    <script>
+        // --- DATA: 100 Questions divided into 10 sections ---
+        const sectionsData = [
+            {
+                title: "Section 1: Present Simple vs. Present Continuous",
+                description: "Let's start with habits, routines, and things happening right now.",
+                questions: [
+                    { q: "I usually __{go}__ to the gym on Mondays.", a: ["go"], hint: "Routine or habit (Present Simple)." },
+                    { q: "Shh! The baby __{sleep}__ at the moment.", a: ["is sleeping", "'s sleeping"], hint: "Action happening right now (Present Continuous)." },
+                    { q: "Water __{boil}__ at 100 degrees Celsius.", a: ["boils"], hint: "A general scientific fact (Present Simple)." },
+                    { q: "Look! He __{run}__ to catch the bus.", a: ["is running", "'s running"], hint: "Action happening exactly now (Look!)." },
+                    { q: "She rarely __{eat}__ fast food.", a: ["eats"], hint: "Adverb of frequency 'rarely' indicates a habit." },
+                    { q: "We __{work}__ on a special project this month.", a: ["are working", "'re working"], hint: "A temporary situation happening around now." },
+                    { q: "The Earth __{go}__ around the Sun.", a: ["goes"], hint: "A permanent truth/fact." },
+                    { q: "Why __{you/cry}__? What happened?", a: ["are you crying"], hint: "Question about a current, ongoing state." },
+                    { q: "I __{not/understand}__ this math problem.", a: ["do not understand", "don't understand"], hint: "State verbs (understand) are rarely continuous." },
+                    { q: "They __{always/complain}__ about the weather!", a: ["are always complaining", "'re always complaining"], hint: "Annoying habit with 'always' uses Present Continuous." }
+                ]
+            },
+            {
+                title: "Section 2: Past Simple vs. Past Continuous",
+                description: "Moving to completed past actions and interrupted background events.",
+                questions: [
+                    { q: "I __{watch}__ TV when the phone rang.", a: ["was watching"], hint: "A longer background action interrupted by a shorter one." },
+                    { q: "She __{visit}__ Paris last summer.", a: ["visited"], hint: "A completed action at a specific time in the past." },
+                    { q: "While we __{walk}__ in the park, it started to rain.", a: ["were walking"], hint: "An ongoing action in the past ('while')." },
+                    { q: "They __{not/go}__ to the party yesterday.", a: ["did not go", "didn't go"], hint: "Negative past simple." },
+                    { q: "What __{you/do}__ at 8 PM last night?", a: ["were you doing"], hint: "Asking about an ongoing activity at a specific past time." },
+                    { q: "He __{wake}__ up, got dressed, and left the house.", a: ["woke"], hint: "A sequence of completed actions in the past." },
+                    { q: "The sun __{shine}__ and the birds were singing.", a: ["was shining"], hint: "Setting the scene/background in a story." },
+                    { q: "I __{see}__ my old friend at the mall two days ago.", a: ["saw"], hint: "Irregular verb, specific past time." },
+                    { q: "We __{drive}__ home when we saw the accident.", a: ["were driving"], hint: "Interrupted past continuous action." },
+                    { q: "__{he/finish}__ the report on time?", a: ["did he finish"], hint: "Past simple question." }
+                ]
+            },
+            {
+                title: "Section 3: Present Perfect Simple vs. Past Simple",
+                description: "Connecting the past to the present.",
+                questions: [
+                    { q: "I __{lose}__ my keys. I can't get into my house.", a: ["have lost", "'ve lost"], hint: "Past action with a present result." },
+                    { q: "She __{read}__ that book three years ago.", a: ["read"], hint: "Specific time in the past ('three years ago')." },
+                    { q: "We __{know}__ each other since we were children.", a: ["have known", "'ve known"], hint: "State starting in the past and continuing up to now ('since')." },
+                    { q: "__{you/ever/eat}__ sushi?", a: ["have you ever eaten"], hint: "Asking about life experience up to now." },
+                    { q: "They __{live}__ in London for five years, then moved to Rome.", a: ["lived"], hint: "A completed period of time entirely in the past." },
+                    { q: "He __{just/finish}__ his homework.", a: ["has just finished", "'s just finished"], hint: "A very recently completed action ('just')." },
+                    { q: "I __{not/see}__ the new movie yet.", a: ["have not seen", "haven't seen"], hint: "Action expected to happen, up to now ('yet')." },
+                    { q: "Shakespeare __{write}__ Romeo and Juliet.", a: ["wrote"], hint: "Action by someone who is no longer alive." },
+                    { q: "Ow! I __{cut}__ my finger!", a: ["have cut", "'ve cut"], hint: "Recent action with a visible present result." },
+                    { q: "When __{they/arrive}__?", a: ["did they arrive"], hint: "Asking for a specific time requires Past Simple." }
+                ]
+            },
+            {
+                title: "Section 4: Present Perfect Simple vs. Continuous",
+                description: "Focusing on the result vs. focusing on the duration.",
+                questions: [
+                    { q: "I __{paint}__ the living room all day. I'm exhausted!", a: ["have been painting", "'ve been painting"], hint: "Focus on the duration and effort of the activity." },
+                    { q: "I __{paint}__ the living room. How does it look?", a: ["have painted", "'ve painted"], hint: "Focus on the completed result." },
+                    { q: "She __{run}__ for two hours.", a: ["has been running", "'s been running"], hint: "Action continuing up to now, emphasizing duration." },
+                    { q: "He __{run}__ three marathons in his life.", a: ["has run", "'s run"], hint: "Focus on how many times (quantity)." },
+                    { q: "How long __{you/wait}__ here?", a: ["have you been waiting"], hint: "Asking about the duration of an ongoing state." },
+                    { q: "They __{play}__ tennis since 2 PM.", a: ["have been playing", "'ve been playing"], hint: "Ongoing action started in the past ('since')." },
+                    { q: "I __{drink}__ four cups of coffee today.", a: ["have drunk", "'ve drunk"], hint: "Focus on the quantity completed today." },
+                    { q: "You look dirty. What __{you/do}__?", a: ["have you been doing"], hint: "Recent activity with a present visible effect." },
+                    { q: "We __{know}__ him for a long time.", a: ["have known", "'ve known"], hint: "'Know' is a state verb, usually not continuous." },
+                    { q: "She __{not/work}__ here for very long.", a: ["has not been working", "hasn't been working", "has not worked", "hasn't worked"], hint: "Both simple and continuous are acceptable here, but continuous is preferred for duration." }
+                ]
+            },
+            {
+                title: "Section 5: Past Perfect vs. Past Simple",
+                description: "The 'Past of the Past'. Actions completed before another past action.",
+                questions: [
+                    { q: "When we arrived at the station, the train __{already/leave}__.", a: ["had already left", "'d already left"], hint: "Action completed before we arrived." },
+                    { q: "I couldn't buy the ticket because I __{forget}__ my wallet.", a: ["had forgotten", "'d forgotten"], hint: "The forgetting happened before the attempt to buy." },
+                    { q: "She __{live}__ in Japan before she moved to Australia.", a: ["had lived", "'d lived"], hint: "First action in a sequence of past events." },
+                    { q: "After he __{finish}__ his dinner, he went for a walk.", a: ["had finished", "'d finished", "finished"], hint: "Action completed before the walk ('After' makes both acceptable, but Past Perfect emphasizes completion)." },
+                    { q: "I was tired because I __{work}__ all day.", a: ["had been working", "'d been working", "had worked"], hint: "Reason for a past state (Past Perfect Continuous or Simple)." },
+                    { q: "By the time the police arrived, the thief __{escape}__.", a: ["had escaped", "'d escaped"], hint: "'By the time' usually triggers past perfect." },
+                    { q: "He asked me if I __{see}__ his keys.", a: ["had seen", "'d seen"], hint: "Reported speech: 'Did you see?' becomes Past Perfect." },
+                    { q: "We __{eat}__ pizza and then we watched a movie.", a: ["ate"], hint: "Chronological sequence of past events (Past Simple)." },
+                    { q: "I didn't recognize her because she __{change}__ her hair color.", a: ["had changed", "'d changed"], hint: "Change occurred before the non-recognition." },
+                    { q: "As soon as I __{hear}__ the news, I called him.", a: ["heard"], hint: "Immediate sequence ('As soon as' usually takes Past Simple)." }
+                ]
+            },
+            {
+                title: "Section 6: Future Forms",
+                description: "Will, Going To, and Present Continuous for future plans.",
+                questions: [
+                    { q: "Look at those dark clouds! It __{rain}__.", a: ["is going to rain", "'s going to rain"], hint: "Prediction based on present evidence." },
+                    { q: "I think humans __{live}__ on Mars one day.", a: ["will live", "'ll live"], hint: "Opinion/prediction about the future." },
+                    { q: "I __{meet}__ Sarah for lunch tomorrow at 1 PM.", a: ["am meeting", "'m meeting"], hint: "A fixed arrangement/appointment in the future." },
+                    { q: "'The phone is ringing.' 'I __{answer}__ it!'", a: ["will answer", "'ll answer"], hint: "A spontaneous decision made at the moment of speaking." },
+                    { q: "We __{fly}__ to Greece next week. Here are the tickets.", a: ["are flying", "'re flying"], hint: "Confirmed plan with evidence (tickets)." },
+                    { q: "I __{study}__ medicine when I go to university. That's my plan.", a: ["am going to study", "'m going to study"], hint: "A previously made intention or plan." },
+                    { q: "The train __{leave}__ at 6:30 tomorrow morning.", a: ["leaves"], hint: "A scheduled event/timetable (Present Simple)." },
+                    { q: "I promise I __{not/tell}__ anyone your secret.", a: ["will not tell", "won't tell"], hint: "Promises use 'will'." },
+                    { q: "What __{you/do}__ this weekend?", a: ["are you going to do", "are you doing"], hint: "Asking about future plans or arrangements." },
+                    { q: "Don't worry, I __{help}__ you with those heavy bags.", a: ["will help", "'ll help"], hint: "An offer to help." }
+                ]
+            },
+            {
+                title: "Section 7: Future Continuous & Future Perfect",
+                description: "Advanced future concepts: ongoing actions and completed actions in the future.",
+                questions: [
+                    { q: "This time tomorrow, I __{lie}__ on the beach.", a: ["will be lying", "'ll be lying"], hint: "Action ongoing at a specific time in the future." },
+                    { q: "By next year, I __{save}__ $5000.", a: ["will have saved", "'ll have saved"], hint: "Action completed before a specific time in the future ('By next year')." },
+                    { q: "Don't call me at 8 PM. I __{have}__ dinner.", a: ["will be having", "'ll be having"], hint: "An interrupted ongoing action in the future." },
+                    { q: "By the time you get home, I __{clean}__ the whole house.", a: ["will have cleaned", "'ll have cleaned"], hint: "Completed action before another future action." },
+                    { q: "In ten years, people __{drive}__ flying cars.", a: ["will be driving", "'ll be driving"], hint: "Ongoing trend/action at a future point." },
+                    { q: "He __{finish}__ the report by Friday.", a: ["will have finished", "'ll have finished"], hint: "Deadline in the future." },
+                    { q: "What __{you/do}__ at 10 AM tomorrow?", a: ["will you be doing"], hint: "Asking about an ongoing activity at a specific future time." },
+                    { q: "By 2050, the population __{reach}__ 10 billion.", a: ["will have reached", "'ll have reached"], hint: "Completed state by a specific future year." },
+                    { q: "I __{wait}__ for you at the station when you arrive.", a: ["will be waiting", "'ll be waiting"], hint: "Action ongoing when another future event happens." },
+                    { q: "They __{be}__ married for 20 years next month.", a: ["will have been", "'ll have been"], hint: "Duration leading up to a point in the future." }
+                ]
+            },
+            {
+                title: "Section 8: Conditionals (Tense Focus)",
+                description: "Applying tenses accurately in Zero, 1st, 2nd, and 3rd Conditionals.",
+                questions: [
+                    { q: "If you heat ice, it __{melt}__.", a: ["melts"], hint: "Zero Conditional (General truth: If + Present, Present)." },
+                    { q: "If it rains tomorrow, we __{stay}__ at home.", a: ["will stay", "'ll stay"], hint: "First Conditional (Real future possibility: If + Present, Will + Verb)." },
+                    { q: "If I had a million dollars, I __{travel}__ the world.", a: ["would travel", "'d travel"], hint: "Second Conditional (Unreal present/future: If + Past Simple, Would + Verb)." },
+                    { q: "If I had studied harder, I __{pass}__ the exam.", a: ["would have passed", "'d have passed"], hint: "Third Conditional (Unreal past: If + Past Perfect, Would have + V3)." },
+                    { q: "I wouldn't do that if I __{be}__ you.", a: ["were", "was"], hint: "Second conditional advice ('were' is formally correct for all subjects)." },
+                    { q: "Unless he __{hurry}__, he will miss the train.", a: ["hurries"], hint: "First conditional with 'unless' (If not). Uses present tense." },
+                    { q: "She would have been injured if she __{not/wear}__ a seatbelt.", a: ["had not been wearing", "hadn't been wearing", "had not worn", "hadn't worn"], hint: "Third conditional (unreal past condition)." },
+                    { q: "If plants don't get water, they __{die}__.", a: ["die"], hint: "Zero conditional fact." },
+                    { q: "What __{you/do}__ if you saw a ghost?", a: ["would you do"], hint: "Second conditional question." },
+                    { q: "I will call you as soon as I __{arrive}__.", a: ["arrive"], hint: "Time clause referring to the future takes Present Simple." }
+                ]
+            },
+            {
+                title: "Section 9: Passive Voice (Mixed Tenses)",
+                description: "Focusing on the action rather than who did it.",
+                questions: [
+                    { q: "The Mona Lisa __{paint}__ by Leonardo da Vinci.", a: ["was painted"], hint: "Past Simple Passive." },
+                    { q: "My car __{repair}__ at the moment, so I took the bus.", a: ["is being repaired"], hint: "Present Continuous Passive." },
+                    { q: "Millions of emails __{send}__ every day.", a: ["are sent"], hint: "Present Simple Passive (routine/fact)." },
+                    { q: "The meeting __{cancel}__ because of the storm yesterday.", a: ["was canceled", "was cancelled"], hint: "Past Simple Passive." },
+                    { q: "Our house __{build}__ next year.", a: ["will be built"], hint: "Future Simple Passive." },
+                    { q: "The thief __{catch}__ by the police recently.", a: ["has been caught"], hint: "Present Perfect Passive (recent event with present relevance)." },
+                    { q: "Before we arrived, the food __{already/eat}__.", a: ["had already been eaten"], hint: "Past Perfect Passive (completed before another past action)." },
+                    { q: "The new rules __{discuss}__ when the manager walked in.", a: ["were being discussed"], hint: "Past Continuous Passive (interrupted background action)." },
+                    { q: "The project must __{finish}__ by Friday.", a: ["be finished"], hint: "Modal Passive (Modal + be + V3)." },
+                    { q: "I don't like __{tell}__ what to do.", a: ["being told"], hint: "Passive Gerund (verb + being + V3)." }
+                ]
+            },
+            {
+                title: "Section 10: The Ultimate Tense Challenge",
+                description: "A final mix of all tenses. Pay close attention to context clues!",
+                questions: [
+                    { q: "By the time I'm 30, I __{start}__ my own business.", a: ["will have started", "'ll have started"], hint: "Future Perfect (completed before a future time)." },
+                    { q: "It's the best movie I __{ever/see}__.", a: ["have ever seen", "'ve ever seen"], hint: "Present Perfect with superlatives." },
+                    { q: "He __{constantly/interrupt}__ me! It's so annoying.", a: ["is constantly interrupting", "'s constantly interrupting"], hint: "Present continuous for an annoying habit." },
+                    { q: "I wish I __{have}__ more free time.", a: ["had"], hint: "Wish + Past Simple for a present unreal desire." },
+                    { q: "They __{exhaust}__ because they had been travelling for 24 hours.", a: ["were exhausted"], hint: "Past simple describing a state resulting from a prior action." },
+                    { q: "This time next week, we __{celebrate}__ our anniversary.", a: ["will be celebrating", "'ll be celebrating"], hint: "Future Continuous." },
+                    { q: "Hardly __{I/step}__ outside when it started to pour.", a: ["had I stepped"], hint: "Inversion with Past Perfect." },
+                    { q: "I'd rather you __{not/smoke}__ in here.", a: ["didn't smoke", "did not smoke"], hint: "Would rather + subject + Past Simple." },
+                    { q: "The street is wet. It __{must/rain}__ in the night.", a: ["must have rained"], hint: "Modal of past deduction." },
+                    { q: "We __{wait}__ for an hour by the time the bus finally arrives.", a: ["will have been waiting", "'ll have been waiting"], hint: "Future Perfect Continuous." }
+                ]
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentSectionIdx = 0;
+        let currentQuestionIdx = 0;
+        let globalScore = 0;
+        let sectionScore = 0;
+        let attempts = 0;
+        let totalQuestions = 100;
+
+        // --- DOM ELEMENTS ---
+        const mainContainer = document.getElementById('mainContainer');
+        const headerNav = document.getElementById('headerNav');
+        const globalProgressBar = document.getElementById('globalProgressBar');
+        const progressText = document.getElementById('progressText');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+
+        // --- INITIALIZATION ---
+        function initApp() {
+            renderStartScreen();
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderStartScreen() {
+            headerNav.classList.add('hidden');
+            mainContainer.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl p-8 max-w-lg w-full text-center transform transition-all">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-graduation-cap text-4xl text-blue-600"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-slate-800 mb-4">Master Your Tenses</h1>
+                    <p class="text-slate-600 mb-8 leading-relaxed">
+                        Welcome! This app contains 100 questions divided into 10 sections to help you perfect your English verb tenses. 
+                        Read the sentence, type the correct verb form in the blank, and click Check. Use hints if you get stuck!
+                    </p>
+                    <div class="bg-blue-50 text-blue-800 text-sm p-4 rounded-lg mb-8 text-left">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Pay attention to time words (yesterday, since, tomorrow).</li>
+                            <li>Use full forms (e.g., <em>do not</em>) or contractions (e.g., <em>don't</em>). Both are usually accepted.</li>
+                        </ul>
+                    </div>
+                    <button onclick="startApp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-colors text-lg flex justify-center items-center gap-2">
+                        Start Practice <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function startApp() {
+            headerNav.classList.remove('hidden');
+            currentSectionIdx = 0;
+            currentQuestionIdx = 0;
+            globalScore = 0;
+            updateHeader();
+            renderSectionIntro();
+        }
+
+        function renderSectionIntro() {
+            const section = sectionsData[currentSectionIdx];
+            sectionScore = 0;
+            
+            mainContainer.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl p-8 max-w-xl w-full text-center animate-fade-in">
+                    <span class="text-sm font-bold tracking-wider text-blue-600 uppercase mb-2 block">Section ${currentSectionIdx + 1} of 10</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">${section.title.split(': ')[1] || section.title}</h2>
+                    <p class="text-slate-600 mb-8">${section.description}</p>
+                    <button onclick="renderQuestion()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-8 rounded-xl shadow-md transition-colors text-lg">
+                        Begin Section
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderQuestion() {
+            const section = sectionsData[currentSectionIdx];
+            const qData = section.questions[currentQuestionIdx];
+            attempts = 0;
+
+            // Parse sentence to insert input field
+            const parts = qData.q.split(/__\{(.*?)\}__/); // splits "Word __{verb}__ word"
+            let sentenceHTML = "";
+            let baseVerb = "";
+
+            if (parts.length === 3) {
+                baseVerb = parts[1];
+                sentenceHTML = `
+                    <span class="leading-relaxed text-xl sm:text-2xl font-medium text-slate-800">
+                        ${parts[0]} 
+                        <input type="text" id="answerInput" 
+                            class="input-inline text-center bg-transparent mx-1 px-2 py-1 font-bold text-blue-700" 
+                            placeholder="(${baseVerb})" autocomplete="off" spellcheck="false"> 
+                        ${parts[2]}
+                    </span>
+                `;
+            } else {
+                sentenceHTML = `<p>Error parsing question data.</p>`;
+            }
+
+            mainContainer.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-10 max-w-3xl w-full">
+                    <!-- Section info -->
+                    <div class="flex justify-between items-center mb-6 text-sm font-semibold text-slate-500">
+                        <span>${section.title.split(':')[0]}</span>
+                        <span>Question ${currentQuestionIdx + 1} of ${section.questions.length}</span>
+                    </div>
+                    
+                    <!-- Question Area -->
+                    <div class="my-8 text-center" id="sentenceContainer">
+                        ${sentenceHTML}
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div id="feedbackArea" class="h-12 flex items-center justify-center mb-6 rounded-lg text-sm font-medium transition-all duration-300 opacity-0">
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center items-center mt-8">
+                        <button id="hintBtn" onclick="toggleHint()" class="w-full sm:w-auto px-6 py-3 rounded-xl border-2 border-amber-200 text-amber-700 hover:bg-amber-50 font-semibold transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-lightbulb"></i> Need a Hint?
+                        </button>
+                        <button id="checkBtn" onclick="checkAnswer()" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-check-circle"></i> Check Answer
+                        </button>
+                        <button id="nextBtn" onclick="handleNext()" class="hidden w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold shadow-md transition-colors items-center justify-center gap-2">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Hint Box (Hidden initially) -->
+                    <div id="hintBox" class="hidden mt-6 bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl text-sm">
+                        <strong>Hint:</strong> ${qData.hint}
+                    </div>
+                </div>
+            `;
+
+            const inputElement = document.getElementById('answerInput');
+            if (inputElement) {
+                inputElement.focus();
+                // Allow enter key to submit
+                inputElement.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const checkBtn = document.getElementById('checkBtn');
+                        const nextBtn = document.getElementById('nextBtn');
+                        if (!checkBtn.classList.contains('hidden')) {
+                            checkAnswer();
+                        } else if (!nextBtn.classList.contains('hidden')) {
+                            handleNext();
+                        }
+                    }
+                });
+            }
+        }
+
+        function checkAnswer() {
+            const inputElement = document.getElementById('answerInput');
+            const feedbackArea = document.getElementById('feedbackArea');
+            const checkBtn = document.getElementById('checkBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const hintBtn = document.getElementById('hintBtn');
+            const sentenceContainer = document.getElementById('sentenceContainer');
+            
+            const rawUserAnswer = inputElement.value;
+            // Normalize: lowercase, remove extra spaces, standardize apostrophes
+            const userAnswer = rawUserAnswer.toLowerCase().replace(/\s+/g, ' ').trim().replace(/['´`]/g, "'");
+            
+            if (userAnswer === "") {
+                inputElement.classList.add('shake');
+                setTimeout(() => inputElement.classList.remove('shake'), 400);
+                return;
+            }
+
+            const qData = sectionsData[currentSectionIdx].questions[currentQuestionIdx];
+            
+            // Check against array of valid answers
+            const isCorrect = qData.a.some(validAns => 
+                userAnswer === validAns.toLowerCase().replace(/\s+/g, ' ').trim()
+            );
+
+            attempts++;
+
+            if (isCorrect) {
+                // Correct path
+                inputElement.classList.remove('incorrect-input');
+                inputElement.classList.add('correct-input');
+                inputElement.disabled = true;
+                
+                feedbackArea.innerHTML = `<i class="fas fa-check-circle mr-2"></i> Correct! Great job.`;
+                feedbackArea.className = "h-12 flex items-center justify-center mb-6 rounded-lg text-sm font-bold bg-emerald-100 text-emerald-800 opacity-100 transition-all duration-300 w-full";
+                
+                checkBtn.classList.add('hidden');
+                hintBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                nextBtn.focus();
+
+                if (attempts === 1) {
+                    globalScore++;
+                    sectionScore++;
+                    updateHeader();
+                }
+            } else {
+                // Incorrect path
+                inputElement.classList.remove('correct-input');
+                inputElement.classList.add('incorrect-input');
+                sentenceContainer.classList.add('shake');
+                setTimeout(() => sentenceContainer.classList.remove('shake'), 400);
+
+                if (attempts < 2) {
+                    feedbackArea.innerHTML = `<i class="fas fa-times-circle mr-2"></i> Not quite right. Try again!`;
+                    feedbackArea.className = "h-12 flex items-center justify-center mb-6 rounded-lg text-sm font-bold bg-red-100 text-red-800 opacity-100 transition-all duration-300 w-full";
+                    inputElement.focus();
+                } else {
+                    // Show answer after 2 failed attempts
+                    feedbackArea.innerHTML = `<i class="fas fa-info-circle mr-2"></i> The correct answer is: <strong>${qData.a[0]}</strong>`;
+                    feedbackArea.className = "h-12 flex items-center justify-center mb-6 rounded-lg text-sm font-medium bg-blue-100 text-blue-800 opacity-100 transition-all duration-300 w-full";
+                    
+                    inputElement.value = qData.a[0];
+                    inputElement.disabled = true;
+                    
+                    checkBtn.classList.add('hidden');
+                    hintBtn.classList.add('hidden');
+                    nextBtn.classList.remove('hidden');
+                    nextBtn.focus();
+                }
+            }
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('hintBox');
+            if (hintBox.classList.contains('hidden')) {
+                hintBox.classList.remove('hidden');
+            } else {
+                hintBox.classList.add('hidden');
+            }
+            document.getElementById('answerInput').focus();
+        }
+
+        function handleNext() {
+            currentQuestionIdx++;
+            
+            // End of section
+            if (currentQuestionIdx >= sectionsData[currentSectionIdx].questions.length) {
+                renderSectionEnd();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function renderSectionEnd() {
+            const isLastSection = currentSectionIdx === sectionsData.length - 1;
+            const msg = sectionScore >= 8 ? "Excellent work!" : sectionScore >= 5 ? "Good job! Keep practicing." : "Review the rules carefully next time.";
+            
+            mainContainer.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl p-8 max-w-xl w-full text-center">
+                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-flag-checkered text-3xl text-emerald-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Section Complete!</h2>
+                    <p class="text-slate-600 mb-6">You scored <span class="font-bold text-blue-600">${sectionScore}</span> out of 10 in this section.</p>
+                    <div class="bg-slate-50 rounded-lg p-4 mb-8">
+                        <p class="text-sm font-medium text-slate-700">"${msg}"</p>
+                    </div>
+                    
+                    ${isLastSection ? `
+                        <button onclick="renderFinalScreen()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2">
+                            See Final Results <i class="fas fa-trophy"></i>
+                        </button>
+                    ` : `
+                        <button onclick="startNextSection()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2">
+                            Continue to Section ${currentSectionIdx + 2} <i class="fas fa-arrow-right"></i>
+                        </button>
+                    `}
+                </div>
+            `;
+        }
+
+        function startNextSection() {
+            currentSectionIdx++;
+            currentQuestionIdx = 0;
+            renderSectionIntro();
+        }
+
+        function renderFinalScreen() {
+            headerNav.classList.add('hidden');
+            let grade = "";
+            let color = "";
+            let icon = "";
+            
+            if (globalScore >= 90) { grade = "Mastery Level"; color = "text-emerald-600"; icon = "fa-crown"; }
+            else if (globalScore >= 75) { grade = "Advanced Level"; color = "text-blue-600"; icon = "fa-award"; }
+            else if (globalScore >= 50) { grade = "Intermediate Level"; color = "text-amber-600"; icon = "fa-thumbs-up"; }
+            else { grade = "Beginner Level"; color = "text-red-600"; icon = "fa-book-open"; }
+
+            mainContainer.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl p-10 max-w-xl w-full text-center">
+                    <i class="fas ${icon} text-6xl ${color} mb-4"></i>
+                    <h1 class="text-3xl font-bold text-slate-800 mb-2">Course Completed!</h1>
+                    <p class="text-slate-500 mb-8">You have answered all 100 questions.</p>
+                    
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-8">
+                        <p class="text-sm text-slate-500 font-semibold uppercase tracking-wide mb-1">Total Score</p>
+                        <p class="text-5xl font-bold ${color}">${globalScore}<span class="text-2xl text-slate-400">/100</span></p>
+                        <p class="text-lg font-medium text-slate-700 mt-2">${grade}</p>
+                    </div>
+
+                    <button onclick="initApp()" class="w-full border-2 border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2">
+                        <i class="fas fa-redo"></i> Restart Application
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateHeader() {
+            const totalAnswered = (currentSectionIdx * 10) + currentQuestionIdx;
+            const progressPercent = (totalAnswered / totalQuestions) * 100;
+            
+            globalProgressBar.style.width = `${progressPercent}%`;
+            progressText.innerText = `${totalAnswered}/${totalQuestions}`;
+            scoreDisplay.innerText = `Score: ${globalScore}`;
+        }
+
+        // Add some basic CSS animation classes via JS for reusability if needed
+        const style = document.createElement('style');
+        style.textContent = `
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-out forwards;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Start the app
+        initApp();
+    </script>
+</body>
+</html>
